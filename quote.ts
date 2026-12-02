@@ -1,0 +1,90 @@
+import { getTokenMarkets } from "./coingecko";
+import { quoteExactOut, USDC_MINT } from "./jupiter";
+import { getHoldings, getMintSafety, WSOL_MINT } from "./solana";
+
+// Tokens whose freeze authority is expected (stablecoins) or that are native/wrapped.
+const TRUSTED = new Set<string>([WSOL_MINT, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"]);
+
+export type TokenOption = {
+  mint: string;
+  symbol: string;
+  name: string;
+  imageUrl: string | null;
+  balance: number;
+  payAmountBase: string; // token amount (base units) the buyer will pay, from Jupiter ExactOut
+  payAmount: number; // same, in whole tokens
+  payNgn: number; // what that token amount is worth in naira, priced by CoinGecko
+  priceImpactPct: number;
+  liquidityUsd: number;
+  warnings: string[];
+};
+
+export type QuoteResult = { tokens: TokenOption[]; skipped: { symbol: string; reason: string }[] };
+
+// usdcOutBase: the exact USDC (6 decimals) that must reach the merchant + fee wallet.
+export async function buildQuote(p: {
+  rpcUrl: string;
+  owner: string;
+  usdcOutBase: string;
+  ngnPerUsdc: number;
+  maxTokens?: number;
+}): Promise<QuoteResult> {
+  const minLiquidity = Number(process.env.ANYTOKEN_MIN_LIQUIDITY_USD) || 20000;
+  const needUsd = Number(p.usdcOutBase) / 1e6;
+  const holdings = (await getHoldings(p.rpcUrl, p.owner)).filter((h) => h.mint !== USDC_MINT).slice(0, 60);
+  if (!holdings.length) return { tokens: [], skipped: [] };
+
+  const markets = await getTokenMarkets(holdings.map((h) => h.mint));
+  const skipped: QuoteResult["skipped"] = [];
+  const candidates = holdings
+    .map((h) => ({ h, m: markets[h.mint] }))
+    .filter((x) => !!x.m)
+    .map((x) => ({ ...x, valueUsd: x.h.ui * x.m.priceUsd }))
+    .filter((x) => {
+      if (x.valueUsd < needUsd * 1.03) return false; // not enough to cover the order (plus slippage room)
+      if (x.m.liquidityUsd < minLiquidity && !TRUSTED.has(x.h.mint)) {
+        skipped.push({ symbol: x.m.symbol, reason: "Not enough liquidity" });
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => b.valueUsd - a.valueUsd)
+    .slice(0, p.maxTokens ?? 6);
+
+  const options = await Promise.all(
+    candidates.map(async ({ h, m }): Promise<TokenOption | null> => {
+      const [safety, q] = await Promise.all([
+        TRUSTED.has(h.mint) ? Promise.resolve({ mintAuthority: false, freezeAuthority: false }) : getMintSafety(p.rpcUrl, h.mint),
+        quoteExactOut({ inputMint: h.mint, outAmount: p.usdcOutBase }),
+      ]);
+      if (safety && safety.freezeAuthority && !TRUSTED.has(h.mint)) {
+        skipped.push({ symbol: m.symbol, reason: "Issuer can freeze this token" });
+        return null;
+      }
+      if (!q) {
+        skipped.push({ symbol: m.symbol, reason: "No swap route" });
+        return null;
+      }
+      if (BigInt(q.inAmount) > h.amountBase) return null; // balance can't cover it after the exact quote
+      const payAmount = Number(q.inAmount) / Math.pow(10, h.decimals);
+      const warnings: string[] = [];
+      if (q.priceImpactPct > 3) warnings.push("Thin market: you lose about " + q.priceImpactPct.toFixed(1) + "% swapping this token");
+      if (safety && safety.mintAuthority && !TRUSTED.has(h.mint)) warnings.push("More of this token can still be created by its issuer");
+      return {
+        mint: h.mint,
+        symbol: m.symbol,
+        name: m.name,
+        imageUrl: m.imageUrl,
+        balance: h.ui,
+        payAmountBase: q.inAmount,
+        payAmount,
+        payNgn: Math.round(payAmount * m.priceUsd * p.ngnPerUsdc),
+        priceImpactPct: Math.round(q.priceImpactPct * 100) / 100,
+        liquidityUsd: Math.round(m.liquidityUsd),
+        warnings,
+      };
+    })
+  );
+  const tokens = options.filter((o): o is TokenOption => !!o).sort((a, b) => a.priceImpactPct - b.priceImpactPct);
+  return { tokens, skipped };
+}
