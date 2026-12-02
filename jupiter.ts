@@ -19,14 +19,14 @@ const headers = (): Record<string, string> => {
   return h;
 };
 
-export async function quoteExactOut(p: { inputMint: string; outAmount: string; slippageBps?: number }): Promise<JupQuote | null> {
+export async function quoteExactOut(p: { inputMint: string; outAmount: string; slippageBps?: number; maxAccounts?: number }): Promise<JupQuote | null> {
   const u = new URL(BASE() + "/quote");
   u.searchParams.set("inputMint", p.inputMint);
   u.searchParams.set("outputMint", USDC_MINT);
   u.searchParams.set("amount", p.outAmount);
   u.searchParams.set("swapMode", "ExactOut");
   u.searchParams.set("slippageBps", String(p.slippageBps ?? 100));
-  u.searchParams.set("maxAccounts", "40"); // leave room in the transaction for the merchant + fee transfers
+  u.searchParams.set("maxAccounts", String(p.maxAccounts ?? 40)); // leave room in the transaction for the merchant + fee transfers
   const res = await fetch(u.toString(), { headers: headers(), cache: "no-store" });
   if (!res.ok) return null;
   const q: any = await res.json();
