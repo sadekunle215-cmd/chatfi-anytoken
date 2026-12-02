@@ -19,7 +19,7 @@ export type TokenOption = {
   warnings: string[];
 };
 
-export type QuoteResult = { tokens: TokenOption[]; skipped: { symbol: string; reason: string }[] };
+export type QuoteResult = { tokens: TokenOption[]; skipped: { symbol: string; reason: string }[]; debug?: { holdings: number; priced: number; enough: number } };
 
 // usdcOutBase: the exact USDC (6 decimals) that must reach the merchant + fee wallet.
 export async function buildQuote(p: {
@@ -32,10 +32,11 @@ export async function buildQuote(p: {
   const minLiquidity = Number(process.env.ANYTOKEN_MIN_LIQUIDITY_USD) || 20000;
   const needUsd = Number(p.usdcOutBase) / 1e6;
   const holdings = (await getHoldings(p.rpcUrl, p.owner)).filter((h) => h.mint !== USDC_MINT).slice(0, 60);
-  if (!holdings.length) return { tokens: [], skipped: [] };
+  if (!holdings.length) return { tokens: [], skipped: [], debug: { holdings: 0, priced: 0, enough: 0 } };
 
   const markets = await getTokenMarkets(holdings.map((h) => h.mint));
   const skipped: QuoteResult["skipped"] = [];
+  const dbg = { holdings: holdings.length, priced: Object.keys(markets).length, enough: holdings.filter((h) => markets[h.mint] && h.ui * markets[h.mint].priceUsd >= needUsd * 1.03).length };
   const candidates = holdings
     .map((h) => ({ h, m: markets[h.mint] }))
     .filter((x) => !!x.m)
@@ -86,5 +87,5 @@ export async function buildQuote(p: {
     })
   );
   const tokens = options.filter((o): o is TokenOption => !!o).sort((a, b) => a.priceImpactPct - b.priceImpactPct);
-  return { tokens, skipped };
+  return { tokens, skipped, debug: dbg };
 }
