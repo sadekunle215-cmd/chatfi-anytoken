@@ -17,6 +17,7 @@ type Props = {
   signAndSend: (txBase64: string) => Promise<string>; // wallet signs + broadcasts, returns the signature
   onSent: (signature: string) => void;
   label?: string;
+  featured?: { symbol: string; imageUrl: string | null }[]; // logos shown on the button before the quote loads
   coingeckoLogo?: string; // URL of the official CoinGecko logo (default /coingecko-logo.png)
 };
 
@@ -96,7 +97,7 @@ export default function AnyTokenPay(p: Props) {
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState<"" | "build" | "sign">("");
   const [loaded, setLoaded] = useState(false);
-  const [featured, setFeatured] = useState<{ symbol: string; imageUrl: string | null }[]>([]);
+  const [featured, setFeatured] = useState<{ symbol: string; imageUrl: string | null }[]>(p.featured || []);
   const validFor = useRef(30);
 
   const load = useCallback(async () => {
@@ -155,7 +156,18 @@ export default function AnyTokenPay(p: Props) {
   return (
     <>
       <style>{CSS}</style>
-      <button className="atp-open" onClick={() => setOpen(true)}><PayIcon />{p.label || "Pay with another token"}</button>
+      <button className="atp-open" onClick={() => setOpen(true)}>
+        {featured.some((f) => f.imageUrl) ? (
+          <span className="atp-logos">
+            {featured.filter((f) => f.imageUrl).map((f) => (
+              <img key={f.symbol} src={f.imageUrl as string} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+            ))}
+          </span>
+        ) : (
+          <PayIcon />
+        )}
+        {p.label || "Pay with another token"}
+      </button>
       {open && (
         <div className="atp-ov" onClick={() => !busy && setOpen(false)}>
           <div className="atp-sheet" onClick={(e) => e.stopPropagation()}>

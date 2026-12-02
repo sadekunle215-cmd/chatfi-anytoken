@@ -24,3 +24,22 @@ export async function getFeatured(): Promise<Featured[]> {
     return cache ? cache.data : [];
   }
 }
+
+const STABLES: Record<string, string> = {
+  USDC: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  USDT: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+};
+const gh = (mint: string) => "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/" + mint + "/logo.png";
+let stableCache: { at: number; data: Record<string, string> } | null = null;
+
+// Logo URLs for the stablecoins; CoinGecko's image when available, a public token-list image otherwise.
+export async function getStableLogos(): Promise<Record<string, string>> {
+  if (stableCache && Date.now() - stableCache.at < 10 * 60 * 1000) return stableCache.data;
+  const out: Record<string, string> = { USDC: gh(STABLES.USDC), USDT: gh(STABLES.USDT) };
+  try {
+    const m = await getTokenMarkets(Object.values(STABLES));
+    for (const [sym, mint] of Object.entries(STABLES)) if (m[mint]?.imageUrl) out[sym] = m[mint].imageUrl as string;
+  } catch {}
+  stableCache = { at: Date.now(), data: out };
+  return out;
+}
