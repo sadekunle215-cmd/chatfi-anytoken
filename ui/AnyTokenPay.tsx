@@ -17,10 +17,11 @@ type Props = {
   signAndSend: (txBase64: string) => Promise<string>; // wallet signs + broadcasts, returns the signature
   onSent: (signature: string) => void;
   label?: string;
+  coingeckoLogo?: string; // URL of the official CoinGecko logo (default /coingecko-logo.png)
 };
 
 const CSS = `
-.atp-open{width:100%;background:#fff;color:#000;border:1.5px solid #000;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+.atp-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#fff;color:#000;border:1.5px solid #000;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
 .atp-open:hover{background:#f5f5f5}
 .atp-ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
 .atp-sheet{background:#fff;color:#000;width:100%;max-width:460px;max-height:86vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
@@ -45,12 +46,19 @@ const CSS = `
 .atp-warn{font-size:11px;color:#b45309;margin-top:2px}
 .atp-foot{padding:12px 18px 16px;border-top:1px solid #eee}
 .atp-sum{font-size:13px;color:#333;margin-bottom:10px;line-height:1.5}
-.atp-go{width:100%;background:#000;color:#fff;border:0;border-radius:12px;padding:15px;font-size:15px;font-weight:800;cursor:pointer}
+.atp-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#000;color:#fff;border:0;border-radius:12px;padding:15px;font-size:15px;font-weight:800;cursor:pointer}
 .atp-go:disabled{opacity:.4;cursor:not-allowed}
 .atp-err{color:#dc2626;font-size:13px;margin-bottom:8px}
 .atp-empty{padding:28px 16px;text-align:center;color:#666;font-size:14px}
 .atp-cg{font-size:11px;color:#999;text-align:center;margin-top:8px}
 .atp-cg a{color:#999}
+.atp-cg{display:flex;align-items:center;justify-content:center;gap:6px}
+.atp-cg img{height:14px;width:auto}
+.atp-ttl{display:flex;align-items:center;gap:10px}
+.atp-logos{display:flex;align-items:center}
+.atp-logos img,.atp-logos span.atp-lf{width:24px;height:24px;border-radius:50%;border:2px solid #fff;margin-left:-8px;background:#eee;object-fit:cover}
+.atp-logos>:first-child{margin-left:0}
+.atp-more{font-size:12px;color:#777;margin-left:6px;font-weight:600}
 `;
 
 function fmt(n: number): string {
@@ -58,6 +66,16 @@ function fmt(n: number): string {
   if (n >= 1000) return n.toLocaleString("en-US", { maximumFractionDigits: 2 });
   if (n >= 1) return n.toLocaleString("en-US", { maximumFractionDigits: 4 });
   return n.toLocaleString("en-US", { maximumSignificantDigits: 4 });
+}
+
+function PayIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="3" />
+      <path d="M2 10h20" />
+      <path d="M6 15h4" />
+    </svg>
+  );
 }
 
 function friendly(e: any): string {
@@ -78,6 +96,7 @@ export default function AnyTokenPay(p: Props) {
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState<"" | "build" | "sign">("");
   const [loaded, setLoaded] = useState(false);
+  const [featured, setFeatured] = useState<{ symbol: string; imageUrl: string | null }[]>([]);
   const validFor = useRef(30);
 
   const load = useCallback(async () => {
@@ -90,6 +109,7 @@ export default function AnyTokenPay(p: Props) {
       const list: AnyTokenOption[] = j.tokens || [];
       setTokens(list);
       setUsdc(j.usdcAmount ?? null);
+      setFeatured(Array.isArray(j.featured) ? j.featured : []);
       setNgn(j.ngnAmount ?? null);
       validFor.current = j.quoteValidSeconds || 30;
       setLeft(validFor.current);
@@ -135,12 +155,22 @@ export default function AnyTokenPay(p: Props) {
   return (
     <>
       <style>{CSS}</style>
-      <button className="atp-open" onClick={() => setOpen(true)}>{p.label || "Pay with another token"}</button>
+      <button className="atp-open" onClick={() => setOpen(true)}><PayIcon />{p.label || "Pay with another token"}</button>
       {open && (
         <div className="atp-ov" onClick={() => !busy && setOpen(false)}>
           <div className="atp-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="atp-head">
-              <span className="atp-title">Pay with</span>
+              <span className="atp-ttl">
+                <span className="atp-title">Pay with</span>
+                {featured.length > 0 && (
+                  <span className="atp-logos">
+                    {featured.filter((f) => f.imageUrl).map((f) => (
+                      <img key={f.symbol} src={f.imageUrl as string} alt={f.symbol} title={f.symbol} onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+                    ))}
+                    <span className="atp-more">+ more</span>
+                  </span>
+                )}
+              </span>
               <button className="atp-x" onClick={() => !busy && setOpen(false)} aria-label="Close">×</button>
             </div>
             <div className="atp-sub">
@@ -179,9 +209,15 @@ export default function AnyTokenPay(p: Props) {
                 </div>
               )}
               <button className="atp-go" disabled={!chosen || !!busy || loading} onClick={pay}>
-                {busy === "build" ? "Preparing…" : busy === "sign" ? "Approve in your wallet…" : chosen ? "Pay with " + chosen.symbol : "Pay"}
+                <PayIcon />{busy === "build" ? "Preparing…" : busy === "sign" ? "Approve in your wallet…" : chosen ? "Pay with " + chosen.symbol : "Pay"}
               </button>
-              <div className="atp-cg">Prices by <a href="https://www.coingecko.com/" target="_blank" rel="noreferrer">CoinGecko</a></div>
+              <div className="atp-cg">
+                <span>Prices by</span>
+                <a href="https://www.coingecko.com/" target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                  <img src={p.coingeckoLogo || "/coingecko-logo.png"} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
+                  CoinGecko
+                </a>
+              </div>
             </div>
           </div>
         </div>

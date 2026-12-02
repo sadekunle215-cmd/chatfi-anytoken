@@ -5,3 +5,5 @@ export { quoteExactOut, USDC_MINT } from "./jupiter";
 export { getHoldings, getMintSafety, WSOL_MINT } from "./solana";
 export { buildSwapTransaction } from "./swap";
 export type { SwapTx } from "./swap";
+export { getFeatured } from "./featured";
+export type { Featured } from "./featured";
