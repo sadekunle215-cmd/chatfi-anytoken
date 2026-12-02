@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 
 export type AnyTokenOption = {
   mint: string; symbol: string; name: string; imageUrl: string | null;
-  balance: number; payAmountBase: string; payAmount: number; payNgn: number;
+  balance: number; payAmountBase: string; payAmount: number; payNgn: number; payFiat?: number | null;
   priceImpactPct: number; liquidityUsd: number; warnings: string[];
 };
 
@@ -79,6 +79,15 @@ function PayIcon() {
   );
 }
 
+function money(cur: string, n: number): string {
+  try {
+    const zero = ["NGN", "JPY", "KRW", "VND", "IDR"].includes(cur);
+    return new Intl.NumberFormat(cur === "NGN" ? "en-NG" : "en-US", { style: "currency", currency: cur, maximumFractionDigits: zero ? 0 : 2 }).format(n);
+  } catch {
+    return cur + " " + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  }
+}
+
 function friendly(e: any): string {
   const m = String(e?.message || e || "");
   if (/reject|denied|cancel/i.test(m)) return "You cancelled in your wallet. Pick a token and try again.";
@@ -91,6 +100,7 @@ export default function AnyTokenPay(p: Props) {
   const [tokens, setTokens] = useState<AnyTokenOption[]>([]);
   const [usdc, setUsdc] = useState<number | null>(null);
   const [ngn, setNgn] = useState<number | null>(null);
+  const [cur, setCur] = useState<string>("USDC");
   const [err, setErr] = useState("");
   const [sel, setSel] = useState<string | null>(null);
   const [q, setQ] = useState("");
@@ -111,7 +121,8 @@ export default function AnyTokenPay(p: Props) {
       setTokens(list);
       setUsdc(j.usdcAmount ?? null);
       setFeatured(Array.isArray(j.featured) ? j.featured : []);
-      setNgn(j.ngnAmount ?? null);
+      setNgn(j.fiatAmount ?? null);
+      setCur(j.currency || "USDC");
       validFor.current = j.quoteValidSeconds || 30;
       setLeft(validFor.current);
       setSel((s) => (s && list.some((t) => t.mint === s) ? s : list.length ? list[0].mint : null));
@@ -187,7 +198,7 @@ export default function AnyTokenPay(p: Props) {
             </div>
             <div className="atp-sub">
               {usdc != null ? "Order total " + fmt(usdc) + " USDC" : "Choose a token from your wallet"}
-              {ngn ? " (₦" + ngn.toLocaleString("en-US") + ")" : ""}
+              {ngn && cur !== "USDC" ? " (" + money(cur, ngn) + ")" : ""}
             </div>
             {tokens.length > 5 && <input className="atp-search" placeholder="Search token" value={q} onChange={(e) => setQ(e.target.value)} />}
             <div className="atp-list">
@@ -207,7 +218,7 @@ export default function AnyTokenPay(p: Props) {
                   </span>
                   <span className="atp-right">
                     <div className="atp-amt">{fmt(t.payAmount)} {t.symbol}</div>
-                    <div className="atp-ngn">≈ ₦{t.payNgn.toLocaleString("en-US")}</div>
+                    {cur !== "USDC" && t.payFiat != null && <div className="atp-ngn">≈ {money(cur, t.payFiat)}</div>}
                   </span>
                 </button>
               ))}
