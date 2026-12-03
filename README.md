@@ -28,9 +28,17 @@ If any step fails, nothing moves. ChatFi never holds the money and never signs a
 
 ## Screenshots
 
-**Merchant setting.** The merchant chooses whether buyers can pay with any Solana token, from the Crypto settings.
+**1. Store checkout.** The buyer picks how to pay at a ChatFi store.
 
-![Merchant setting](docs/settings.png)
+![Store checkout](docs/checkout.jpg)
+
+**2. The buyer chooses.** Pay in USDC, or open the token picker and pay with any token in the wallet.
+
+![Choice between USDC and another token](docs/choice.jpg)
+
+**3. The merchant decides.** Store owners switch it on or off in their Crypto settings.
+
+![Merchant setting](docs/settings.jpg)
 
 ## How the CoinGecko API is used
 
