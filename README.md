@@ -2,7 +2,7 @@
 
 **Buyers pay with whatever token they hold. The merchant still receives exact USDC.** One transaction, fully non-custodial.
 
-Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.pro), a social commerce and crypto payments platform for African merchants. All code in this repository was written from 1 December 2026.
+Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.pro), a social commerce and crypto payments platform for merchants,with over 500+ Merchant. All code in this repository was written from 1 December 2026.
 
 > Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
 
