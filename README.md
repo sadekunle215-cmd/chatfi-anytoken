@@ -82,7 +82,42 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 ## Who gets it
 
 - **Store checkouts:** the merchant switches it on in Payments, Crypto settings ([screenshot 3](#3-the-merchant-decides)). It is off by default and needs a payout wallet saved.
-- **Payment links and API:** on for every USDC link; integrators can pass an optional `currency` (for example `"GHS"`) so buyers see amounts in their own currency.
+- **Payment links and API:** on for every USDC link; integrators can pass an optional `currency` (for example `"GHS"`) so buyers see amounts in their own currency. See [For integrators](#for-integrators) and the [API docs](https://pay.chatfi.pro/docs).
+
+## For integrators
+
+The same flow is open to anyone who wants to accept payments this way, with no store needed. ChatFi Pay is a hosted API: you create a payment link, your customer opens it and can pay with any Solana token, and you receive exact USDC.
+
+**Full API documentation: https://pay.chatfi.pro/docs**
+
+**1. Create a payment** (server side, with your API key in the `x-api-key` header):
+
+```
+POST https://pay.chatfi.pro/api/payment
+```
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `amount` | yes | The amount to receive, in USDC |
+| `label` | no | A short title shown to the buyer |
+| `memo` | no | Your own reference, such as an order number |
+| `expiresInMinutes` | no | How long the link stays valid |
+| `redirectUrl` | no | Where the buyer goes after paying |
+| `currency` | no | Three-letter code, for example `GHS`. Buyers then see prices in their own currency. The amount you receive is still USDC |
+
+The response contains the payment link and an id.
+
+**2. Send your customer to the link.** The checkout opens, their wallet connects, and the picker lists every token they hold that can cover the order, priced by CoinGecko. One transaction swaps through Jupiter and pays you.
+
+**3. Check the status** with the id from step 1 and the check token the API returns. Details are in the docs: https://pay.chatfi.pro/docs
+
+What integrators get:
+
+- **Any-token checkout is on by default** for API payments. There is no switch and no extra field to send.
+- **You receive exact USDC.** The buyer pays the swap cost and slippage, so you get the same net as a plain USDC payment.
+- **Same fee for everyone:** 1%, taken in the same transaction.
+- **Non-custodial.** Funds go from the buyer's wallet to yours, never through ChatFi.
+- **Hosted checkout,** so you do not build any wallet or swap UI.
 
 ## What is in this repository
 
