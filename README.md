@@ -1,3 +1,137 @@
 # ChatFi: Pay with any Solana token
 
-Non-custodial checkout for ChatFi merchants: buyers pay with any Solana token (BONK, SOL, JUP...), merchants receive USDC straight to their own wallet. Built for the Coingecko x Superteam Long Tail hackathon, from 1 Dec 2026.
+**Buyers pay with whatever token they hold. The merchant still receives exact USDC.** One transaction, fully non-custodial.
+
+Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.pro), a social commerce and crypto payments platform for African merchants. All code in this repository was written from 1 December 2026.
+
+> Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
+
+## The problem
+
+Merchants price in USDC or their own currency, but buyers rarely hold exactly that. A buyer with SOL, JUP or BONK has to leave the checkout, swap somewhere else, come back and pay. Many give up. Most "accept any crypto" tools solve this by holding the buyer's money first and settling later, which means trusting a third party with funds.
+
+## What it does
+
+1. The buyer opens a ChatFi checkout (store, payment link or API link) and connects a Solana wallet.
+2. ChatFi reads the wallet's tokens and, using CoinGecko data, shows only the ones that can really cover the order, with the amount to pay in that token and its value in the store's currency.
+3. The buyer picks a token and approves **one** transaction in their wallet.
+4. That single transaction swaps the token into **exactly** the order's USDC amount (Jupiter ExactOut), then sends the USDC to the merchant and the ChatFi fee, tagged with a Solana Pay reference key so the order is matched.
+
+If any step fails, nothing moves. ChatFi never holds the money and never signs anything.
+
+```
+ buyer wallet ──signs once──►  [ Jupiter swap: BONK → exact USDC ]
+                               [ transfer USDC → merchant wallet  ]  atomic,
+                               [ transfer USDC → ChatFi fee wallet ]  one transaction
+                               [ reference key on the merchant transfer ]
+```
+
+## Screenshots
+
+| Checkout choice | Token picker | Merchant setting |
+| --- | --- | --- |
+| ![Checkout](docs/checkout.png) | ![Token picker](docs/picker.png) | ![Merchant setting](docs/settings.png) |
+
+## How the CoinGecko API is used
+
+CoinGecko is the data layer that decides which tokens are worth offering. All calls are server-side with the API key in an environment variable (`coingecko.ts`).
+
+- **`GET /onchain/networks/solana/tokens/multi/{addresses}`** for every token in the buyer's wallet (batched, up to 30 mints per call). From each response we use:
+  - `price_usd`: to work out which tokens hold enough value to cover the order (with a 3% cushion for slippage) and to show the buyer what they are really paying, in the store's currency;
+  - `total_reserve_in_usd`: pool liquidity. Tokens below a minimum liquidity (default $20,000) are hidden, so buyers are not offered tokens that cannot be swapped without a big loss;
+  - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
+- **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
+- **Currency display:** CoinGecko USD prices are converted to the store's own display currency (NGN, GHS, KES, USD and others), so a buyer sees what the swap costs in familiar money.
+- Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
+- The picker shows the CoinGecko logo and a link next to "Prices by CoinGecko".
+
+## How Solana is used
+
+- **Wallet reading:** `getBalance` and `getTokenAccountsByOwner` over RPC find the buyer's SOL and SPL tokens (`solana.ts`). SOL is wrapped automatically and 0.01 SOL is always kept back for fees.
+- **Jupiter ExactOut swaps:** the merchant's USDC amount is fixed, so the swap asks Jupiter how much of the buyer's token is needed to produce exactly that. Slippage is capped at 1% and routes with more than 10% price impact are refused (`jupiter.ts`, `swap.ts`).
+- **One atomic versioned transaction:** the swap instructions from Jupiter are combined with our own SPL `transferChecked` instructions for the merchant and the fee, using address lookup tables to fit the size limit. If it is still too big, the route is retried with fewer accounts.
+- **Solana Pay reference key:** the merchant transfer carries a reference public key, so the checkout finds and confirms the payment on-chain, the same way as a normal USDC payment.
+- **Associated token accounts:** missing USDC accounts for the merchant or fee wallet are created in the same transaction, idempotently.
+- **Mint safety:** each token's mint account is read to hide tokens whose issuer can freeze balances, and to warn when more can still be minted.
+- **Non-custodial by design:** the server only builds an unsigned transaction. The buyer's wallet signs and sends it, and funds go from the buyer's wallet straight to the merchant.
+
+## Who gets it
+
+- **Store checkouts:** the merchant switches it on in Payments, Crypto settings (off by default, only with a payout wallet saved).
+- **Payment links and API:** on for every USDC link; integrators can pass an optional `currency` (for example `"GHS"`) so buyers see amounts in their own currency.
+
+## What is in this repository
+
+```
+coingecko.ts   CoinGecko token prices, liquidity, logos
+jupiter.ts     Jupiter ExactOut quotes
+solana.ts      wallet holdings and mint safety checks (JSON-RPC, no extra libraries)
+quote.ts       builds the list of tokens that can pay an order
+swap.ts        builds the single swap + pay transaction
+featured.ts    featured token and stablecoin logos (cached)
+ui/AnyTokenPay.tsx   the token picker (React, no wallet library needed)
+```
+
+The rest of ChatFi (stores, order handling, the verify route, dashboards) is a private product and is not included. This folder is the self-contained feature those parts call.
+
+## Using it
+
+Server, to list the tokens that can pay an order:
+
+```ts
+import { buildQuote } from "./quote";
+
+const { tokens } = await buildQuote({
+  rpcUrl: process.env.SOLANA_RPC_URL!,
+  owner: buyerAddress,
+  usdcOutBase: "5000000",      // 5 USDC, 6 decimals
+  ngnPerUsdc: 1600,            // fiat value shown next to each token
+});
+```
+
+Server, to build the transaction the buyer's wallet will sign:
+
+```ts
+import { buildSwapTransaction } from "./swap";
+
+const { transaction } = await buildSwapTransaction({
+  rpcUrl: process.env.SOLANA_RPC_URL!,
+  buyer: buyerAddress,
+  inputMint,                   // the token the buyer chose
+  usdcTotalBase: "5000000",
+  feeBps: 100,
+  merchantWallet,
+  adminWallet,                 // fee wallet
+  reference,                   // Solana Pay reference key
+});
+```
+
+Client:
+
+```tsx
+<AnyTokenPay
+  payLinkId={orderId}
+  account={wallet.publicKey.toBase58()}
+  quoteUrl="/api/anytoken/quote"
+  swapUrl="/api/anytoken/swap"
+  signAndSend={async (b64) => { /* wallet signs, connection sends, returns signature */ }}
+  onSent={(signature) => { /* start waiting for the order to confirm */ }}
+/>
+```
+
+## Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `COINGECKO_API_KEY` | CoinGecko API key |
+| `COINGECKO_API_BASE`, `COINGECKO_KEY_HEADER` | Optional: use a free Demo key instead of the Analyst key |
+| `SOLANA_RPC_URL` | Solana RPC endpoint |
+| `JUPITER_API_BASE`, `JUPITER_API_KEY` | Optional: Jupiter endpoint and API key |
+| `ANYTOKEN_MIN_LIQUIDITY_USD` | Minimum pool liquidity, default 20000 |
+| `ANYTOKEN_FEATURED_EXTRA` | Extra token mints for the logo row |
+
+## Credits
+
+- Token prices, liquidity and logos: [CoinGecko API](https://www.coingecko.com/en/api)
+- Swaps: [Jupiter](https://jup.ag)
+- Payments standard: [Solana Pay](https://solanapay.com)
