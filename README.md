@@ -86,11 +86,11 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 
 ## For integrators
 
-The same flow is open to anyone who wants to accept payments this way, with no store needed. ChatFi Pay is a hosted API: you create a payment link, your customer opens it and can pay with any Solana token, and you receive exact USDC.
+The same flow is open to anyone who wants to accept payments this way, with no store needed. ChatFi Pay is a hosted API: you create a payment, your customer opens the link and can pay with any Solana token, and you receive USDC or USDT.
 
 **Full API documentation: https://pay.chatfi.pro/docs**
 
-**1. Create a payment** (server side, with your API key in the `x-api-key` header):
+**1. Create a payment** from your server, with your API key (it starts with `cfp_`) in the `x-api-key` header:
 
 ```
 POST https://pay.chatfi.pro/api/payment
@@ -98,26 +98,35 @@ POST https://pay.chatfi.pro/api/payment
 
 | Field | Required | What it is |
 | --- | --- | --- |
-| `amount` | yes | The amount to receive, in USDC |
-| `label` | no | A short title shown to the buyer |
-| `memo` | no | Your own reference, such as an order number |
-| `expiresInMinutes` | no | How long the link stays valid |
-| `redirectUrl` | no | Where the buyer goes after paying |
-| `currency` | no | Three-letter code, for example `GHS`. Buyers then see prices in their own currency. The amount you receive is still USDC |
+| `amount` | yes | The exact amount the customer pays. No surcharge is added on top |
+| `token` | no | `"USDC"` or `"USDT"`, the token you receive. Defaults to USDC |
+| `label` | no | A short title, for example `"Invoice #001"` |
+| `memo` | no | Your own note, for example `"Payment for design work"` |
+| `expiresInMinutes` | no | How long the link stays valid. Defaults to 1440 (24 hours) |
+| `redirectUrl` | no | Where the buyer goes after paying, with `?payment_id=` and `&status=paid` added |
+| `currency` | no | Three-letter code, for example `"GHS"`. Buyers then see prices in their own currency. The payment itself stays in USDC or USDT |
 
-The response contains the payment link and an id.
+Send an optional `Idempotency-Key` header and a retry returns the original payment instead of creating a duplicate.
 
-**2. Send your customer to the link.** The checkout opens, their wallet connects, and the picker lists every token they hold that can cover the order, priced by CoinGecko. One transaction swaps through Jupiter and pays you.
+The response includes `id`, `checkToken`, `link`, `amount`, `status` and `expiresAt`.
 
-**3. Check the status** with the id from step 1 and the check token the API returns. Details are in the docs: https://pay.chatfi.pro/docs
+**2. Send your customer to `link`.** The checkout opens, their wallet connects, and the picker lists every token they hold that can cover the order, priced by CoinGecko. One transaction swaps through Jupiter and pays you.
+
+**3. Check the status:**
+
+```
+GET https://pay.chatfi.pro/api/payment?id=PAYMENT_ID
+```
+
+From your backend, send the `x-api-key` header. From a browser, pass `&checkToken=...` instead. That token can only read this one payment. The status is `pending`, `completed` or `expired`, and a completed payment includes `paidAt` and `txSignature`.
 
 What integrators get:
 
-- **Any-token checkout is on by default** for API payments. There is no switch and no extra field to send.
-- **You receive exact USDC.** The buyer pays the swap cost and slippage, so you get the same net as a plain USDC payment.
-- **Same fee for everyone:** 1%, taken in the same transaction.
+- **Any-token checkout is on by default** for API payments. There is no switch and nothing extra to send.
+- **You receive the same net as a plain USDC payment.** The buyer covers the swap cost and slippage.
+- **Same fee for everyone:** 1%, split on-chain in the same transaction (99% to you, 1% to ChatFi).
 - **Non-custodial.** Funds go from the buyer's wallet to yours, never through ChatFi.
-- **Hosted checkout,** so you do not build any wallet or swap UI.
+- **Hosted checkout,** so you build no wallet or swap interface.
 
 ## What is in this repository
 
