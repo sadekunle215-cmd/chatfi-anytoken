@@ -28,9 +28,9 @@ If any step fails, nothing moves. ChatFi never holds the money and never signs a
 
 ## Screenshots
 
-| Checkout choice | Token picker | Merchant setting |
-| --- | --- | --- |
-| ![Checkout](docs/checkout.png) | ![Token picker](docs/picker.png) | ![Merchant setting](docs/settings.png) |
+**Merchant setting.** The merchant chooses whether buyers can pay with any Solana token, from the Crypto settings.
+
+![Merchant setting](docs/settings.png)
 
 ## How the CoinGecko API is used
 
