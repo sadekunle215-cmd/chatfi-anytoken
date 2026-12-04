@@ -6,6 +6,10 @@ Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coinge
 
 > Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
 
+## Demo video
+
+A 1:41 walkthrough of a real payment: a wallet holding JUP and PEPE pays a 3.29 USDC order at a ChatFi store in one approval. [Watch docs/demo.mp4](docs/demo.mp4)
+
 ## Try it live
 
 Example store: **[samstore.chatfi.shop](https://samstore.chatfi.shop)**, a real ChatFi store (Sam's fashion) with pay-with-any-token switched on.
@@ -50,7 +54,13 @@ Pay in USDC, or open the token picker and pay with any token in the wallet.
 
 ![Choice between USDC and another token](docs/choice.jpg)
 
-### 3. The merchant decides
+### 3. The token picker
+
+After connecting a wallet, the buyer sees only the tokens that can cover the order, with the exact amount to pay in each and its value in the store's currency. Prices, liquidity and logos come from CoinGecko, and tokens with risk flags show a warning.
+
+![Token picker](docs/picker.jpg)
+
+### 4. The merchant decides
 
 Store owners switch it on or off in their Crypto settings.
 
@@ -81,7 +91,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 
 ## Who gets it
 
-- **Store checkouts:** the merchant switches it on in Payments, Crypto settings ([screenshot 3](#3-the-merchant-decides)). It is off by default and needs a payout wallet saved.
+- **Store checkouts:** the merchant switches it on in Payments, Crypto settings ([screenshot 4](#4-the-merchant-decides)). It is off by default and needs a payout wallet saved.
 - **Payment links and API:** on for every USDC link; integrators can pass an optional `currency` (for example `"GHS"`) so buyers see amounts in their own currency. See [For integrators](#for-integrators) and the [API docs](https://pay.chatfi.pro/docs).
 
 ## For integrators
