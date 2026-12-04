@@ -8,7 +8,11 @@ Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coinge
 
 ## Demo video
 
-A 1:41 walkthrough of a real payment: a wallet holding JUP and PEPE pays a 3.29 USDC order at a ChatFi store in one approval. [Watch docs/demo.mp4](docs/demo.mp4)
+A 1:41 walkthrough of a real payment: a wallet holding JUP and PEPE pays a 3.29 USDC order at a ChatFi store in one approval.
+
+https://github.com/user-attachments/assets/abea4830-bbc5-46a9-b7bc-72482095659d
+
+[Download docs/demo.mp4](docs/demo.mp4)
 
 ## Try it live
 
