@@ -28,7 +28,7 @@ async function mintAuthorities(mint: string): Promise<{ mintRevoked: boolean; fr
 export type Level = "good" | "caution" | "risk" | "unknown";
 export type Check = { id: string; label: string; value: string; meaning: string; level: Level };
 
-const money = (n: number) => (n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + (n / 1e3).toFixed(1) + "K" : "$" + Math.round(n));
+const money = (n: number) => (n >= 1e9 ? "$" + (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? "$" + (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? "$" + (n / 1e3).toFixed(1) + "K" : "$" + Math.round(n));
 
 export async function tokenCheck(mint: string) {
   const [info, pools, auth] = await Promise.all([
