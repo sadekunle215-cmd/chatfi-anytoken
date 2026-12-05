@@ -84,7 +84,7 @@ export async function tokenCheck(mint: string) {
   const verdict = {
     level,
     title: level === "risk" ? "Risky: be careful" : level === "caution" ? "Be careful" : "No major warnings",
-    summary: worst ? worst + ". Only buy what you can afford to lose." : "Nothing alarming in these checks. This is not a guarantee.",
+    summary: level === "good" ? "Nothing alarming in these checks" + (worst ? ". Note: " + worst : "") + ". This is not a guarantee." : worst + ". Only buy what you can afford to lose.",
   };
   return {
     mint,
