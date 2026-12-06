@@ -2,7 +2,7 @@
 
 **Buyers pay with whatever token they hold. The merchant still receives exact USDC.** One transaction, fully non-custodial.
 
-Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.pro), a social commerce and crypto payments platform for merchants,with over 500+ Merchant. All code in this repository was written from 1 December 2026.
+Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants,with over 500+ Merchant. All code in this repository was written from 1 December 2026.
 
 > Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
 
@@ -11,12 +11,6 @@ Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coinge
 A 1:41 walkthrough of a real payment: a wallet holding JUP and PEPE pays a 3.29 USDC order at a ChatFi store in one approval.
 
 https://github.com/user-attachments/assets/13c4c92a-659f-4a45-9e7e-e631bc3a4b3c
-
-[Download docs/demo.mp4](docs/demo.mp4)
-
-A 1:41 walkthrough of a real payment: a wallet holding JUP and PEPE pays a 3.29 USDC order at a ChatFi store in one approval.
-
-https://github.com/user-attachments/assets/abea4830-bbc5-46a9-b7bc-72482095659d
 
 [Download docs/demo.mp4](docs/demo.mp4)
 
