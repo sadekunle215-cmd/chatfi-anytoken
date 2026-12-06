@@ -108,6 +108,12 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 
 The same flow is open to anyone who wants to accept payments this way, with no store needed. ChatFi Pay is a hosted API: you create a payment, your customer opens the link and can pay with any Solana token, and you receive USDC or USDT.
 
+### Create a payment link with no code
+
+Open **[pay.chatfi.pro](https://pay.chatfi.pro)**, enter your Solana wallet address and get a link to share. No signup is needed and funds go straight to your wallet. A customer who opens the link can pay with any Solana token, the same way as in the store checkout above. The API below does the same from your server.
+
+![ChatFi Pay: create a payment link from a wallet address](docs/payment-link.jpg)
+
 **Full API documentation: https://pay.chatfi.pro/docs**
 
 **1. Create a payment** from your server, with your API key (it starts with `cfp_`) in the `x-api-key` header:
