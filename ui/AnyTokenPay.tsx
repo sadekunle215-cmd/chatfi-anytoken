@@ -235,12 +235,13 @@ export default function AnyTokenPay(p: Props) {
                 <PayIcon />{busy === "build" ? "Preparing…" : busy === "sign" ? "Approve in your wallet…" : chosen ? "Pay with " + chosen.symbol : "Pay"}
               </button>
               <div className="atp-cg">
-                <span>Prices by</span>
-                <a href="https://www.coingecko.com/" target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <span>Data provided by</span>
+                <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                   <img src={p.coingeckoLogo || "/coingecko-logo.png"} alt="" onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = "none")} />
                   CoinGecko
                 </a>
               </div>
+              <div style={{ textAlign: "center", fontSize: 11, opacity: 0.7, marginTop: 2 }}>Prices, liquidity and token safety checks</div>
             </div>
           </div>
         </div>
