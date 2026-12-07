@@ -241,7 +241,7 @@ export default function AnyTokenPay(p: Props) {
                   CoinGecko
                 </a>
               </div>
-              <div style={{ textAlign: "center", fontSize: 11, opacity: 0.7, marginTop: 2 }}>Prices, liquidity and token safety checks</div>
+              <div style={{ textAlign: "center", fontSize: 11, opacity: 0.7, marginTop: 2 }}>Prices, liquidity, logos and safety checks</div>
             </div>
           </div>
         </div>

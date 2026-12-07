@@ -2,7 +2,7 @@
 
 **Buyers pay with whatever token they hold. The merchant still receives exact USDC.** One transaction, fully non-custodial.
 
-Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants,with over 500+ Merchant. All code in this repository was written from 1 December 2026.
+Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants, with over 500+ Merchant. All code in this repository was written from 1 December 2026.
 
 > Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
 
@@ -81,7 +81,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 - **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
 - **Currency display:** CoinGecko USD prices are converted to the store's own display currency (NGN, GHS, KES, USD and others), so a buyer sees what the swap costs in familiar money (see the [store checkout](#1-store-checkout), where prices are in Naira).
 - Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
-- The picker shows the CoinGecko logo and a link next to "Prices by CoinGecko".
+- The picker shows the CoinGecko logo and a link next to "Data provided by CoinGecko" (linked to coingecko.com/en/api), with a line saying what it covers: prices, liquidity, logos and safety checks.
 
 ## How Solana is used
 
