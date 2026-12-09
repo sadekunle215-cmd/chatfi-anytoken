@@ -158,9 +158,36 @@ quote.ts       builds the list of tokens that can pay an order
 swap.ts        builds the single swap + pay transaction
 featured.ts    featured token and stablecoin logos (cached)
 ui/AnyTokenPay.tsx   the token picker (React, no wallet library needed)
+direct.ts      pay any Solana Pay transfer link with any token (no ChatFi fee)
+tokencheck.ts  token safety check from CoinGecko data and the mint account
+example.ts     read-only demo script used by the Quick start
 ```
 
 The rest of ChatFi (stores, order handling, the verify route, dashboards) is a private product and is not included. This folder is the self-contained feature those parts call.
+
+## Quick start
+
+Run it yourself in about two minutes. You need Node 20.12 or newer, a [CoinGecko API key](https://www.coingecko.com/en/api) (a free Demo key works) and a Solana RPC URL.
+
+```
+git clone https://github.com/sadekunle215-cmd/chatfi-anytoken
+cd chatfi-anytoken
+npm install
+cp .env.example .env        # then put COINGECKO_API_KEY and SOLANA_RPC_URL in it
+npm run quote -- <wallet address> 5
+```
+
+No `.env` file? Pass the keys on the same line instead:
+
+```
+COINGECKO_API_KEY=... SOLANA_RPC_URL=... npm run quote -- <wallet address> 5
+```
+
+The last command asks which tokens in that wallet can pay a 5 USDC order and prints one line per token: how much of it to pay, what that is worth in Naira, the pool liquidity and the Jupiter price impact. It only reads. Nothing is signed or sent.
+
+To also build the unsigned pay transaction for one of those tokens, add `MINT=<token mint> MERCHANT=<wallet> ADMIN=<fee wallet>` in front of the command. It prints the amounts and the size and does not send it. The code is in `example.ts`.
+
+Using the free Demo key? Also set `COINGECKO_API_BASE=https://api.coingecko.com/api/v3` and `COINGECKO_KEY_HEADER=x-cg-demo-api-key` in `.env` (the lines are in `.env.example`).
 
 ## Using it
 
@@ -214,6 +241,7 @@ Client:
 | `COINGECKO_API_KEY` | CoinGecko API key |
 | `COINGECKO_API_BASE`, `COINGECKO_KEY_HEADER` | Optional: use a free Demo key instead of the Analyst key |
 | `SOLANA_RPC_URL` | Solana RPC endpoint |
+| `HELIUS_RPC_URL` | Optional: used only by `tokencheck.ts` to read mint authorities |
 | `JUPITER_API_BASE`, `JUPITER_API_KEY` | Optional: Jupiter endpoint and API key |
 | `ANYTOKEN_MIN_LIQUIDITY_USD` | Minimum pool liquidity, default 20000 |
 | `ANYTOKEN_FEATURED_EXTRA` | Extra token mints for the logo row |
