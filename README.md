@@ -4,7 +4,7 @@
 
 Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants, with over 500+ Merchant. All code in this repository was written from 1 December 2026.
 
-> Prices, liquidity and token logos in this feature are powered by the [CoinGecko API](https://www.coingecko.com/en/api).
+> Everything the buyer sees in the token picker is powered by the [CoinGecko API](https://www.coingecko.com/en/api): token prices, pool liquidity, token names and logos, safety checks, and the amounts shown in the buyer's own currency.
 
 ## About ChatFi
 
@@ -12,7 +12,7 @@ ChatFi is a SaaS platform that helps merchants sell online and get paid in both 
 
 A merchant opens a store, picks a theme and starts selling. Customers pay the way they prefer: with the local payment methods the merchant has connected, or with crypto. Prices show in the customer's own currency. Merchants can also share payment links, use the ChatFi Pay API on their own site, and sell through WhatsApp, Facebook and Instagram.
 
-Pay with any token is the newest part of that checkout. A customer who holds crypto pays with whatever token they have, and the merchant still receives exact USDC.
+Pay with any token is the newest part of that checkout. A customer who holds crypto pays with whatever token they have, and the merchant still receives exact USDC. CoinGecko data decides which tokens are offered and what each one costs: prices, liquidity, names and logos, safety checks and the value in the buyer's currency.
 
 ## Demo video
 
