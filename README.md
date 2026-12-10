@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/13c4c92a-659f-4a45-9e7e-e631bc3a4b3c
 
 ## Try it live
 
-Example store: **[samstore.chatfi.shop](https://samstore.chatfi.shop)**, a real ChatFi store (Sam's fashion) with pay-with-any-token switched on.
+Order at **[samstore.chatfi.shop](https://samstore.chatfi.shop)** (powered by ChatFi software), a real store (Sam's fashion) with pay-with-any-token switched on.
 
 1. Add a product to the cart and go to checkout ([screenshot 1](#1-store-checkout)).
 2. Choose **Pay with USDC** and connect a Solana wallet. On a phone, open the page in your wallet app's built-in browser ([screenshot 2](#2-the-buyer-chooses)).
