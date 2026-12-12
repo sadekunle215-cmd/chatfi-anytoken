@@ -107,6 +107,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
   - `price_usd`: to work out which tokens hold enough value to cover the order (with a 3% cushion for slippage) and to show the buyer what they are really paying, in the store's currency;
   - `total_reserve_in_usd`: pool liquidity. Tokens below a minimum liquidity (default $20,000) are hidden, so buyers are not offered tokens that cannot be swapped without a big loss;
   - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
+- **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so the amount next to each token is a real CoinGecko rate and not a fixed number. `npm run quote` prints the rate it used.
 - **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
 - **Currency display:** CoinGecko USD prices are converted to the store's own display currency (NGN, GHS, KES, USD and others), so a buyer sees what the swap costs in familiar money (see the [store checkout](#1-store-checkout), where prices are in Naira).
 - Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
@@ -224,12 +225,13 @@ Server, to list the tokens that can pay an order:
 
 ```ts
 import { buildQuote } from "./quote";
+import { getFiatPerUsdc } from "./coingecko";
 
 const { tokens } = await buildQuote({
   rpcUrl: process.env.SOLANA_RPC_URL!,
   owner: buyerAddress,
   usdcOutBase: "5000000",      // 5 USDC, 6 decimals
-  ngnPerUsdc: 1600,            // fiat value shown next to each token
+  ngnPerUsdc: await getFiatPerUsdc("ngn"),   // from CoinGecko, fiat value shown next to each token
 });
 ```
 

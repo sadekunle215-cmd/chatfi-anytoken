@@ -11,6 +11,7 @@ import { Keypair } from "@solana/web3.js";
 // use a .env file if there is one, otherwise the variables already set in the shell
 try { (process as any).loadEnvFile(); } catch {}
 import { buildQuote } from "./quote";
+import { getFiatPerUsdc } from "./coingecko";
 import { buildSwapTransaction } from "./swap";
 
 async function main() {
@@ -22,9 +23,11 @@ async function main() {
   if (!rpcUrl) throw new Error("SOLANA_RPC_URL is not set (see .env.example)");
 
   const usdcOutBase = String(Math.round(usdc * 1e6));
-  const { tokens, skipped } = await buildQuote({ rpcUrl, owner, usdcOutBase, ngnPerUsdc: 1600 });
+  const ngnPerUsdc = await getFiatPerUsdc("ngn"); // live naira rate from CoinGecko, no fixed number
+  const { tokens, skipped } = await buildQuote({ rpcUrl, owner, usdcOutBase, ngnPerUsdc });
 
-  console.log(`\nOrder: ${usdc} USDC   Wallet: ${owner}\n`);
+  console.log(`\nOrder: ${usdc} USDC   Wallet: ${owner}`);
+  console.log(`1 USDC = NGN ${ngnPerUsdc} (CoinGecko)\n`);
   if (!tokens.length) console.log("No token in this wallet can cover the order.");
   for (const t of tokens) {
     console.log(

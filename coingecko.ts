@@ -13,6 +13,22 @@ export type TokenMarket = {
 const BASE = () => process.env.COINGECKO_API_BASE || "https://pro-api.coingecko.com/api/v3";
 const HEADER = () => process.env.COINGECKO_KEY_HEADER || "x-cg-pro-api-key";
 
+// Fiat value of 1 USDC (for example NGN), from CoinGecko's simple price endpoint.
+export async function getFiatPerUsdc(currency = "ngn"): Promise<number> {
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new Error("COINGECKO_API_KEY is not set");
+  const c = currency.toLowerCase();
+  const res = await fetch(`${BASE()}/simple/price?ids=usd-coin&vs_currencies=${encodeURIComponent(c)}`, {
+    headers: { [HEADER()]: key, accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("CoinGecko " + res.status);
+  const json: any = await res.json();
+  const rate = Number(json?.["usd-coin"]?.[c]);
+  if (!isFinite(rate) || rate <= 0) throw new Error(`CoinGecko has no ${c.toUpperCase()} rate for USDC`);
+  return rate;
+}
+
 export async function getTokenMarkets(mints: string[]): Promise<Record<string, TokenMarket>> {
   const key = process.env.COINGECKO_API_KEY;
   if (!key) throw new Error("COINGECKO_API_KEY is not set");
