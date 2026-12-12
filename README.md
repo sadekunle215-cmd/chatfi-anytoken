@@ -2,7 +2,7 @@
 
 **Buyers pay with whatever token they hold. The merchant still receives exact USDC.** One transaction, fully non-custodial.
 
-Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants, with over 500+ Merchant. All code in this repository was written from 1 December 2026.
+Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants. All code in this repository was written from 1 December 2026.
 
 > Everything the buyer sees in the token picker is powered by the [CoinGecko API](https://www.coingecko.com/en/api): token prices, pool liquidity, token names and logos, safety checks, and the amounts shown in the buyer's own currency.
 
@@ -30,26 +30,24 @@ https://github.com/user-attachments/assets/13c4c92a-659f-4a45-9e7e-e631bc3a4b3c
 Order at **[samstore.chatfi.shop](https://samstore.chatfi.shop)** (powered by ChatFi software), a real store (Sam's fashion) with pay-with-any-token switched on.
 
 1. Add a product to the cart and go to checkout ([screenshot 1](#1-store-checkout)).
-2. Choose **Pay with USDC** and connect a Solana wallet. On a phone, open the page in your wallet app's built-in browser ([screenshot 2](#2-the-buyer-chooses)).
+2. Choose **Pay with USDC** and connect a Solana wallet. On a phone, open the page in your wallet app's built-in browser.
 3. Tap **Pay with another token**, pick a token and approve once.
 
 It runs on Solana mainnet with real tokens, so use a small order.
 
 ## Also in the ChatFi mobile app
 
-The ChatFi Android app can pay a Solana Pay request in USDC with whatever token the buyer holds. The demo uses a ChatFi payment link as the example, and any Solana Pay request in USDC works the same way.
+The ChatFi Android app can pay a Solana Pay request with whatever token the buyer holds. The demo uses a ChatFi payment link as the example. We also tested it with a Solana Pay link that ChatFi did not create, and it worked the same way.
 
 1. Open **Scan QR** in the ChatFi wallet and scan the payment QR, or pick a QR image from the gallery.
 2. The app reads the amount and the recipient. If the wallet doesn't hold enough USDC, it shows **Pay with** and lists the tokens the buyer holds that have enough balance and enough liquidity. The buyer can still pay with USDC instead.
-3. Each option shows how much of the token the buyer pays, in naira, with prices from CoinGecko.
+3. Each option shows how much of the token the buyer pays and what that is worth in naira. The sheet is marked "Prices by CoinGecko".
 4. One tap swaps the chosen token into the exact USDC through Jupiter and sends it to the recipient in one transaction. The merchant is settled in USDC, and ChatFi never holds the money.
 
 <p align="center">
   <img src="docs/mobile-payment-link.jpg" width="300" alt="Payment link and QR in the ChatFi app">
   <img src="docs/mobile-pay-with.jpg" width="300" alt="Pay with sheet in the ChatFi app">
 </p>
-
-[Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
 
 The ChatFi wallet app is at [chatfi.pro](https://chatfi.pro).
 
@@ -61,7 +59,7 @@ Merchants price in USDC or their own currency, but buyers rarely hold exactly th
 
 1. The buyer opens a ChatFi checkout (store, payment link or API link) and connects a Solana wallet.
 2. ChatFi reads the wallet's tokens and, using CoinGecko data, shows only the ones that can really cover the order, with the amount to pay in that token and its value in the [store's currency](#1-store-checkout).
-3. The buyer picks a token ([see the choice screen](#2-the-buyer-chooses)) and approves **one** transaction in their wallet.
+3. The buyer picks a token and approves **one** transaction in their wallet.
 4. That single transaction swaps the token into **exactly** the order's USDC amount (Jupiter ExactOut), then sends the USDC to the merchant and the ChatFi fee, tagged with a Solana Pay reference key so the order is matched.
 
 If any step fails, nothing moves. ChatFi never holds the money and never signs anything.
@@ -81,23 +79,11 @@ The buyer picks how to pay at a ChatFi store. Prices show in the store's own cur
 
 ![Store checkout](docs/checkout.jpg)
 
-### 2. The buyer chooses
-
-Pay in USDC, or open the token picker and pay with any token in the wallet.
-
-![Choice between USDC and another token](docs/choice.jpg)
-
-### 3. The token picker
+### 2. The token picker
 
 After connecting a wallet, the buyer sees only the tokens that can cover the order, with the exact amount to pay in each and its value in the store's currency. Prices, liquidity and logos come from CoinGecko, and tokens with risk flags show a warning.
 
 ![Token picker](docs/picker.jpg)
-
-### 4. The merchant decides
-
-Store owners switch it on or off in their Crypto settings.
-
-![Merchant setting](docs/settings.jpg)
 
 ## How the CoinGecko API is used
 
@@ -109,7 +95,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
   - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
 - **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so the amount next to each token is a real CoinGecko rate and not a fixed number. `npm run quote` prints the rate it used.
 - **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
-- **Currency display:** CoinGecko USD prices are converted to the store's own display currency (NGN, GHS, KES, USD and others), so a buyer sees what the swap costs in familiar money (see the [store checkout](#1-store-checkout), where prices are in Naira).
+- **Currency display:** `getFiatPerUsdc(currency)` takes a currency code and returns CoinGecko's live value of 1 USDC in it. The example uses NGN, and the store checkout screenshot shows prices in Naira.
 - Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
 - The picker shows the CoinGecko logo and a link next to "Data provided by CoinGecko" (linked to coingecko.com/en/api), with a line saying what it covers: prices, liquidity, logos and safety checks.
 
@@ -125,7 +111,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
 
 ## Who gets it
 
-- **Store checkouts:** the merchant switches it on in Payments, Crypto settings ([screenshot 4](#4-the-merchant-decides)). It is off by default and needs a payout wallet saved.
+- **Store checkouts:** the merchant switches it on in Payments, Crypto settings. It is off by default and needs a payout wallet saved.
 - **Payment links and API:** on for every USDC link; integrators can pass an optional `currency` (for example `"GHS"`) so buyers see amounts in their own currency. See [For integrators](#for-integrators) and the [API docs](https://pay.chatfi.pro/docs).
 
 ## For integrators
