@@ -93,7 +93,7 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
   - `price_usd`: to work out which tokens hold enough value to cover the order (with a 3% cushion for slippage) and to show the buyer what they are really paying, in the store's currency;
   - `total_reserve_in_usd`: pool liquidity. Tokens below a minimum liquidity (default $20,000) are hidden, so buyers are not offered tokens that cannot be swapped without a big loss;
   - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
-- **`GET /onchain/networks/solana/tokens/{mint}/info` and `.../pools`** (`getTokenSignals` in `coingecko.ts`), only for the few tokens that can cover the order: pool age, the share held by the top 10 holders, and buys against sells in the last hour. A token whose pool is under a day old is hidden (`ANYTOKEN_MIN_POOL_AGE_DAYS`). A pool under a week old, a top-10 share above 70%, or heavy selling (at least 10 trades and sells over 3 times buys) shows a warning in the picker. If CoinGecko does not answer, the token is still offered without these flags, so a data problem never blocks a payment. These checks run in this module and in the hosted checkout at pay.chatfi.pro.
+- **`GET /onchain/networks/solana/tokens/{mint}/info` and `.../pools`** (`getTokenSignals` in `coingecko.ts`), only for the few tokens that can cover the order: pool age, the share held by the top 10 holders, and buys against sells in the last hour. A token CoinGecko flags as a honeypot, or whose pool is under a day old, is hidden (`ANYTOKEN_MIN_POOL_AGE_DAYS`). A CoinGecko GT score under 50 shows a warning. A pool under a week old, a top-10 share above 70%, or heavy selling (at least 10 trades and sells over 3 times buys) shows a warning in the picker. If CoinGecko does not answer, the token is still offered without these flags, so a data problem never blocks a payment. These checks run in this module and in the hosted checkout at pay.chatfi.pro.
 - **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so `npm run quote` shows a live CoinGecko rate and not a fixed number, and prints the rate it used. The hosted ChatFi checkout applies its own naira rate (from a local exchange) to CoinGecko's USD token prices.
 - **Safety decisions** combine CoinGecko liquidity, pool age, holder concentration and recent trades with on-chain mint checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
 - **Currency display:** `getFiatPerUsdc(currency)` takes a currency code and returns CoinGecko's live value of 1 USDC in it. The example uses NGN, and the store checkout screenshot shows prices in Naira, converted with the hosted checkout's own naira rate.
@@ -205,6 +205,12 @@ The last command asks which tokens in that wallet can pay a 5 USDC order and pri
 To also build the unsigned pay transaction for one of those tokens, add `MINT=<token mint> MERCHANT=<wallet> ADMIN=<fee wallet>` in front of the command. It prints the amounts and the size and does not send it. The code is in `example.ts`.
 
 What the new CoinGecko signals look like on real tokens (read on 12 December 2026 with `getTokenSignals`):
+
+```
+JUP   pool age 1039 days   top 10 holders 64.7%   GT score 89.6   last hour: 1169 buys, 1408 sells
+BONK  pool age 1438 days   top 10 holders 40.4%   GT score 59.3   last hour:  226 buys,  258 sells
+```
+
 Using the free Demo key? Also set `COINGECKO_API_BASE=https://api.coingecko.com/api/v3` and `COINGECKO_KEY_HEADER=x-cg-demo-api-key` in `.env` (the lines are in `.env.example`).
 
 ## Using it

@@ -61,7 +61,7 @@ export async function getTokenMarkets(mints: string[]): Promise<Record<string, T
 // Trading signals for one token from CoinGecko onchain data: how old its pools are, how concentrated
 // its holders are and how the last hour of trades looks. Never throws: returns null when CoinGecko
 // does not answer, so a data hiccup never blocks a payment.
-export type TokenSignals = { ageDays: number | null; top10Pct: number | null; buys1h: number; sells1h: number };
+export type TokenSignals = { ageDays: number | null; top10Pct: number | null; buys1h: number; sells1h: number; gtScore: number | null; honeypot: boolean };
 
 const signalCache = new Map<string, { at: number; v: TokenSignals | null }>();
 
@@ -90,9 +90,14 @@ export async function getTokenSignals(mint: string): Promise<TokenSignals | null
       const attrs: any[] = (pools?.data || []).map((p: any) => p?.attributes || {});
       const created = attrs.map((a) => Date.parse(a.pool_created_at)).filter((t) => isFinite(t));
       const top10 = Number(info?.data?.attributes?.holders?.distribution_percentage?.top_10);
+      const gtRaw = info?.data?.attributes?.gt_score;
+      const gt = gtRaw === null || gtRaw === undefined ? NaN : Number(gtRaw);
+      const hp = typeof info?.data?.attributes?.is_honeypot === "string" ? info.data.attributes.is_honeypot.toLowerCase() : info?.data?.attributes?.is_honeypot;
       v = {
         ageDays: created.length ? (Date.now() - Math.min(...created)) / 86400000 : null,
         top10Pct: isFinite(top10) ? top10 : null,
+        gtScore: isFinite(gt) ? gt : null,
+        honeypot: hp === true || hp === "yes" || hp === "true", // CoinGecko answers "unknown" for most tokens: only an explicit yes counts
         buys1h: attrs.reduce((n, a) => n + (Number(a?.transactions?.h1?.buys) || 0), 0),
         sells1h: attrs.reduce((n, a) => n + (Number(a?.transactions?.h1?.sells) || 0), 0),
       };

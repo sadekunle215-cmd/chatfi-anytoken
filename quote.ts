@@ -66,6 +66,10 @@ export async function buildQuote(p: {
         skipped.push({ symbol: m.symbol, reason: "Issuer can freeze this token" });
         return null;
       }
+      if (sig && sig.honeypot) {
+        skipped.push({ symbol: m.symbol, reason: "CoinGecko flags this token as a honeypot" });
+        return null;
+      }
       if (sig && sig.ageDays !== null && sig.ageDays < minPoolAgeDays) {
         skipped.push({ symbol: m.symbol, reason: "Pool is under " + minPoolAgeDays + (minPoolAgeDays === 1 ? " day" : " days") + " old" });
         return null;
@@ -81,6 +85,7 @@ export async function buildQuote(p: {
       if (safety && safety.mintAuthority && !TRUSTED.has(h.mint)) warnings.push("More of this token can still be created by its issuer");
       if (sig) {
         if (sig.ageDays !== null && sig.ageDays < 7) warnings.push("New token: only trading for " + (sig.ageDays < 1 ? "under a day" : Math.floor(sig.ageDays) + " days"));
+        if (sig.gtScore !== null && sig.gtScore < 50) warnings.push("Low CoinGecko GT score (" + Math.round(sig.gtScore) + " out of 100)");
         if (sig.top10Pct !== null && sig.top10Pct > 70) warnings.push("A few wallets hold " + Math.round(sig.top10Pct) + "% of this token");
         if (sig.buys1h + sig.sells1h >= 10 && sig.sells1h > sig.buys1h * 3) warnings.push("Heavy selling in the last hour (" + sig.sells1h + " sells, " + sig.buys1h + " buys)");
       }
