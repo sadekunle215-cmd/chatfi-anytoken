@@ -8,11 +8,14 @@ Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coinge
 
 ## About ChatFi
 
-ChatFi is a SaaS platform that helps merchants sell online and get paid in both fiat and crypto, with no technical skills needed. More than 500 merchants use it.
+ChatFi is a non-custodial wallet: a way to hold and move assets where ChatFi never holds your funds. The wallet app is at [chatfi.pro](https://chatfi.pro).
 
-A merchant opens a store, picks a theme and starts selling. Customers pay the way they prefer: with the local payment methods the merchant has connected, or with crypto. Prices show in the customer's own currency. Merchants can also share payment links, use the ChatFi Pay API on their own site, and sell through WhatsApp, Facebook and Instagram.
+It is built on two products:
 
-Pay with any token is the newest part of that checkout. A customer who holds crypto pays with whatever token they have, and the merchant still receives exact USDC. CoinGecko data decides which tokens are offered and what each one costs: prices, liquidity, names and logos, safety checks and the value in the buyer's currency.
+- **ChatFi Store** (chatfi.shop): merchants open a store, pick a theme and sell, with no technical skills needed. Customers pay with the local payment methods the merchant has connected, or with crypto. More than 500 merchants use it.
+- **ChatFi Pay** (pay.chatfi.pro): the payments layer. Payment links, a payment API for the merchant's own site, and the checkout the stores use.
+
+**How pay with any token fits in.** It is built into both. In a ChatFi Store, the merchant switches it on in their payment settings. In ChatFi Pay, it is on by default for payment links and the API. The wallet app can also pay a Solana Pay request in USDC the same way. In every case the customer pays with whatever token they hold and the merchant receives exact USDC.
 
 ## Demo video
 
@@ -47,6 +50,8 @@ The ChatFi Android app can pay a Solana Pay request in USDC with whatever token 
 </p>
 
 [Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
+
+The ChatFi wallet app is at [chatfi.pro](https://chatfi.pro).
 
 ## The problem
 
