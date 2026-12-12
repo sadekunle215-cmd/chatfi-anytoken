@@ -32,6 +32,10 @@ Order at **[samstore.chatfi.shop](https://samstore.chatfi.shop)** (powered by Ch
 
 It runs on Solana mainnet with real tokens, so use a small order.
 
+## Also in the ChatFi mobile app
+
+The same flow runs inside the ChatFi Android app. A merchant creates a payment link and QR, the buyer opens **Scan QR** in their ChatFi wallet, and the app offers only the tokens they hold that can cover the order, priced by CoinGecko with the amount shown in naira. They tap **Pay with JUP** (or any listed token) and the swap and payment happen in one step. [Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
+
 ## The problem
 
 Merchants price in USDC or their own currency, but buyers rarely hold exactly that. A buyer with SOL, JUP or BONK has to leave the checkout, swap somewhere else, come back and pay. Many give up. Most "accept any crypto" tools solve this by holding the buyer's money first and settling later, which means trusting a third party with funds.
