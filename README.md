@@ -41,6 +41,11 @@ The ChatFi Android app can pay a Solana Pay request in USDC with whatever token 
 3. Each option shows how much of the token the buyer pays, in naira, with prices from CoinGecko.
 4. One tap swaps the chosen token into the exact USDC through Jupiter and sends it to the recipient in one transaction. The merchant is settled in USDC, and ChatFi never holds the money.
 
+<p align="center">
+  <img src="docs/mobile-payment-link.jpg" width="300" alt="Payment link and QR in the ChatFi app">
+  <img src="docs/mobile-pay-with.jpg" width="300" alt="Pay with sheet in the ChatFi app">
+</p>
+
 [Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
 
 ## The problem
