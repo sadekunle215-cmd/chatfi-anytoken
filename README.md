@@ -93,8 +93,9 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
   - `price_usd`: to work out which tokens hold enough value to cover the order (with a 3% cushion for slippage) and to show the buyer what they are really paying, in the store's currency;
   - `total_reserve_in_usd`: pool liquidity. Tokens below a minimum liquidity (default $20,000) are hidden, so buyers are not offered tokens that cannot be swapped without a big loss;
   - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
+- **`GET /onchain/networks/solana/tokens/{mint}/info` and `.../pools`** (`getTokenSignals` in `coingecko.ts`), only for the few tokens that can cover the order: pool age, the share held by the top 10 holders, and buys against sells in the last hour. A token whose pool is under a day old is hidden (`ANYTOKEN_MIN_POOL_AGE_DAYS`). A pool under a week old, a top-10 share above 60%, or heavy selling (at least 10 trades and sells over 3 times buys) shows a warning in the picker. If CoinGecko does not answer, the token is still offered without these flags, so a data problem never blocks a payment. These checks are in this module; the hosted checkout at pay.chatfi.pro does not use them yet.
 - **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so `npm run quote` shows a live CoinGecko rate and not a fixed number, and prints the rate it used. The hosted ChatFi checkout applies its own naira rate (from a local exchange) to CoinGecko's USD token prices.
-- **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
+- **Safety decisions** combine CoinGecko liquidity, pool age, holder concentration and recent trades with on-chain mint checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
 - **Currency display:** `getFiatPerUsdc(currency)` takes a currency code and returns CoinGecko's live value of 1 USDC in it. The example uses NGN, and the store checkout screenshot shows prices in Naira, converted with the hosted checkout's own naira rate.
 - Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
 - The picker shows the CoinGecko logo and a link next to "Data provided by CoinGecko" (linked to coingecko.com/en/api), with a line saying what it covers: prices, liquidity and logos.
@@ -261,6 +262,7 @@ Client:
 | `HELIUS_RPC_URL` | Optional: used only by `tokencheck.ts` to read mint authorities |
 | `JUPITER_API_BASE`, `JUPITER_API_KEY` | Optional: Jupiter endpoint and API key |
 | `ANYTOKEN_MIN_LIQUIDITY_USD` | Minimum pool liquidity, default 20000 |
+| `ANYTOKEN_MIN_POOL_AGE_DAYS` | Hide tokens whose pools are younger than this, default 1 (0 turns it off) |
 | `ANYTOKEN_FEATURED_EXTRA` | Extra token mints for the logo row |
 
 ## Credits

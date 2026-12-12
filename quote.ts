@@ -1,4 +1,4 @@
-import { getTokenMarkets } from "./coingecko";
+import { getTokenMarkets, getTokenSignals, type TokenSignals } from "./coingecko";
 import { quoteExactOut, USDC_MINT } from "./jupiter";
 import { getHoldings, getMintSafety, WSOL_MINT } from "./solana";
 
@@ -17,6 +17,7 @@ export type TokenOption = {
   priceImpactPct: number;
   liquidityUsd: number;
   warnings: string[];
+  signals: TokenSignals | null; // CoinGecko pool age, holder share and last-hour trades (null if unavailable)
 };
 
 export type QuoteResult = { tokens: TokenOption[]; skipped: { symbol: string; reason: string }[]; debug?: { holdings: number; priced: number; enough: number } };
@@ -30,6 +31,8 @@ export async function buildQuote(p: {
   maxTokens?: number;
 }): Promise<QuoteResult> {
   const minLiquidity = Number(process.env.ANYTOKEN_MIN_LIQUIDITY_USD) || 20000;
+  const ageEnv = process.env.ANYTOKEN_MIN_POOL_AGE_DAYS;
+  const minPoolAgeDays = ageEnv !== undefined && ageEnv !== "" && isFinite(Number(ageEnv)) ? Number(ageEnv) : 1;
   const needUsd = Number(p.usdcOutBase) / 1e6;
   const holdings = (await getHoldings(p.rpcUrl, p.owner)).filter((h) => h.mint !== USDC_MINT).slice(0, 60);
   if (!holdings.length) return { tokens: [], skipped: [], debug: { holdings: 0, priced: 0, enough: 0 } };
@@ -54,12 +57,17 @@ export async function buildQuote(p: {
 
   const options = await Promise.all(
     candidates.map(async ({ h, m }): Promise<TokenOption | null> => {
-      const [safety, q] = await Promise.all([
+      const [safety, q, sig] = await Promise.all([
         TRUSTED.has(h.mint) ? Promise.resolve({ mintAuthority: false, freezeAuthority: false }) : getMintSafety(p.rpcUrl, h.mint),
         quoteExactOut({ inputMint: h.mint, outAmount: p.usdcOutBase }),
+        TRUSTED.has(h.mint) ? Promise.resolve(null) : getTokenSignals(h.mint),
       ]);
       if (safety && safety.freezeAuthority && !TRUSTED.has(h.mint)) {
         skipped.push({ symbol: m.symbol, reason: "Issuer can freeze this token" });
+        return null;
+      }
+      if (sig && sig.ageDays !== null && sig.ageDays < minPoolAgeDays) {
+        skipped.push({ symbol: m.symbol, reason: "Pool is under " + minPoolAgeDays + (minPoolAgeDays === 1 ? " day" : " days") + " old" });
         return null;
       }
       if (!q) {
@@ -71,6 +79,11 @@ export async function buildQuote(p: {
       const warnings: string[] = [];
       if (q.priceImpactPct > 3) warnings.push("Thin market: you lose about " + q.priceImpactPct.toFixed(1) + "% swapping this token");
       if (safety && safety.mintAuthority && !TRUSTED.has(h.mint)) warnings.push("More of this token can still be created by its issuer");
+      if (sig) {
+        if (sig.ageDays !== null && sig.ageDays < 7) warnings.push("New token: only trading for " + (sig.ageDays < 1 ? "under a day" : Math.floor(sig.ageDays) + " days"));
+        if (sig.top10Pct !== null && sig.top10Pct > 60) warnings.push("A few wallets hold " + Math.round(sig.top10Pct) + "% of this token");
+        if (sig.buys1h + sig.sells1h >= 10 && sig.sells1h > sig.buys1h * 3) warnings.push("Heavy selling in the last hour (" + sig.sells1h + " sells, " + sig.buys1h + " buys)");
+      }
       return {
         mint: h.mint,
         symbol: m.symbol,
@@ -83,6 +96,7 @@ export async function buildQuote(p: {
         priceImpactPct: Math.round(q.priceImpactPct * 100) / 100,
         liquidityUsd: Math.round(m.liquidityUsd),
         warnings,
+        signals: sig,
       };
     })
   );

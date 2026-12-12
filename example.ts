@@ -33,7 +33,9 @@ async function main() {
     console.log(
       `${t.symbol.padEnd(8)} pay ${t.payAmount.toPrecision(6).padStart(12)}  ` +
       `(= NGN ${t.payNgn.toFixed(0)})  liquidity $${Math.round(t.liquidityUsd).toLocaleString()}  ` +
-      `impact ${t.priceImpactPct.toFixed(2)}%${t.warnings.length ? "  WARN: " + t.warnings.join("; ") : ""}`
+      `impact ${t.priceImpactPct.toFixed(2)}%` +
+      (t.signals ? `  pool age ${t.signals.ageDays === null ? "?" : t.signals.ageDays.toFixed(0) + "d"}  top10 ${t.signals.top10Pct === null ? "?" : t.signals.top10Pct.toFixed(0) + "%"}` : "") +
+      `${t.warnings.length ? "  WARN: " + t.warnings.join("; ") : ""}`
     );
   }
   for (const s of skipped) console.log(`hidden: ${s.symbol} (${s.reason})`);

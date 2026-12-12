@@ -57,3 +57,49 @@ export async function getTokenMarkets(mints: string[]): Promise<Record<string, T
   }
   return out;
 }
+
+// Trading signals for one token from CoinGecko onchain data: how old its pools are, how concentrated
+// its holders are and how the last hour of trades looks. Never throws: returns null when CoinGecko
+// does not answer, so a data hiccup never blocks a payment.
+export type TokenSignals = { ageDays: number | null; top10Pct: number | null; buys1h: number; sells1h: number };
+
+const signalCache = new Map<string, { at: number; v: TokenSignals | null }>();
+
+async function cgGet(path: string): Promise<any> {
+  const key = process.env.COINGECKO_API_KEY;
+  if (!key) throw new Error("COINGECKO_API_KEY is not set");
+  const res = await fetch(BASE() + path, {
+    headers: { [HEADER()]: key, accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error("CoinGecko " + res.status);
+  return res.json();
+}
+
+export async function getTokenSignals(mint: string): Promise<TokenSignals | null> {
+  const hit = signalCache.get(mint);
+  if (hit && Date.now() - hit.at < 30_000) return hit.v;
+  let v: TokenSignals | null = null;
+  try {
+    const [info, pools] = await Promise.all([
+      cgGet(`/onchain/networks/solana/tokens/${mint}/info`).catch(() => null),
+      cgGet(`/onchain/networks/solana/tokens/${mint}/pools?page=1`).catch(() => null),
+    ]);
+    if (info || pools) {
+      const attrs: any[] = (pools?.data || []).map((p: any) => p?.attributes || {});
+      const created = attrs.map((a) => Date.parse(a.pool_created_at)).filter((t) => isFinite(t));
+      const top10 = Number(info?.data?.attributes?.holders?.distribution_percentage?.top_10);
+      v = {
+        ageDays: created.length ? (Date.now() - Math.min(...created)) / 86400000 : null,
+        top10Pct: isFinite(top10) ? top10 : null,
+        buys1h: attrs.reduce((n, a) => n + (Number(a?.transactions?.h1?.buys) || 0), 0),
+        sells1h: attrs.reduce((n, a) => n + (Number(a?.transactions?.h1?.sells) || 0), 0),
+      };
+    }
+  } catch {
+    v = null;
+  }
+  signalCache.set(mint, { at: Date.now(), v });
+  return v;
+}
