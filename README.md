@@ -4,7 +4,7 @@
 
 Built for the **Coingecko x Superteam Earn "Long Tail: Consumer Apps with Coingecko Data"** hackathon. This is a new feature of [ChatFi](https://chatfi.shop), a social commerce and crypto payments platform for merchants. All code in this repository was written from 1 December 2026.
 
-> Everything the buyer sees in the token picker is powered by the [CoinGecko API](https://www.coingecko.com/en/api): token prices, pool liquidity, token names and logos, safety checks, and the amounts shown in the buyer's own currency.
+> Everything the buyer sees in the token picker is powered by the [CoinGecko API](https://www.coingecko.com/en/api): token prices, pool liquidity, token names and logos, and the USD value behind every amount shown.
 
 ## About ChatFi
 
@@ -41,7 +41,7 @@ The ChatFi Android app can pay a Solana Pay request with whatever token the buye
 
 1. Open **Scan QR** in the ChatFi wallet and scan the payment QR, or pick a QR image from the gallery.
 2. The app reads the amount and the recipient. If the wallet doesn't hold enough USDC, it shows **Pay with** and lists the tokens the buyer holds that have enough balance and enough liquidity. The buyer can still pay with USDC instead.
-3. Each option shows how much of the token the buyer pays and what that is worth in naira. The sheet is marked "Prices by CoinGecko".
+3. Each option shows how much of the token the buyer pays and what that is worth in naira, using ChatFi's own naira rate. The token prices are by CoinGecko.
 4. One tap swaps the chosen token into the exact USDC through Jupiter and sends it to the recipient in one transaction. The merchant is settled in USDC, and ChatFi never holds the money.
 
 <p align="center">
@@ -93,11 +93,11 @@ CoinGecko is the data layer that decides which tokens are worth offering. All ca
   - `price_usd`: to work out which tokens hold enough value to cover the order (with a 3% cushion for slippage) and to show the buyer what they are really paying, in the store's currency;
   - `total_reserve_in_usd`: pool liquidity. Tokens below a minimum liquidity (default $20,000) are hidden, so buyers are not offered tokens that cannot be swapped without a big loss;
   - `symbol`, `name`, `image_url`: the token list and the logos in the picker header and buttons.
-- **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so the amount next to each token is a real CoinGecko rate and not a fixed number. `npm run quote` prints the rate it used.
+- **`GET /simple/price?ids=usd-coin&vs_currencies=ngn`** (`getFiatPerUsdc` in `coingecko.ts`): the live naira value of 1 USDC, so `npm run quote` shows a live CoinGecko rate and not a fixed number, and prints the rate it used. The hosted ChatFi checkout applies its own naira rate (from a local exchange) to CoinGecko's USD token prices.
 - **Safety decisions** combine CoinGecko liquidity with on-chain checks and Jupiter's price impact, so risky tokens are hidden or flagged with a warning instead of being silently offered.
-- **Currency display:** `getFiatPerUsdc(currency)` takes a currency code and returns CoinGecko's live value of 1 USDC in it. The example uses NGN, and the store checkout screenshot shows prices in Naira.
+- **Currency display:** `getFiatPerUsdc(currency)` takes a currency code and returns CoinGecko's live value of 1 USDC in it. The example uses NGN, and the store checkout screenshot shows prices in Naira, converted with the hosted checkout's own naira rate.
 - Featured token logos (SOL, JUP, BONK and more) are cached on the server for 10 minutes to keep API usage low.
-- The picker shows the CoinGecko logo and a link next to "Data provided by CoinGecko" (linked to coingecko.com/en/api), with a line saying what it covers: prices, liquidity, logos and safety checks.
+- The picker shows the CoinGecko logo and a link next to "Data provided by CoinGecko" (linked to coingecko.com/en/api), with a line saying what it covers: prices, liquidity and logos.
 
 ## How Solana is used
 
@@ -175,7 +175,7 @@ swap.ts        builds the single swap + pay transaction
 featured.ts    featured token and stablecoin logos (cached)
 ui/AnyTokenPay.tsx   the token picker (React, no wallet library needed)
 direct.ts      pay any Solana Pay transfer link with any token (no ChatFi fee)
-tokencheck.ts  token safety check from CoinGecko data and the mint account
+tokencheck.ts  separate token check (holders, pool age, recent buys and sells) behind ChatFi's /api/token-check; not used by the quote
 example.ts     read-only demo script used by the Quick start
 ```
 
