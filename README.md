@@ -34,7 +34,14 @@ It runs on Solana mainnet with real tokens, so use a small order.
 
 ## Also in the ChatFi mobile app
 
-The same flow runs inside the ChatFi Android app. A merchant creates a payment link and QR, the buyer opens **Scan QR** in their ChatFi wallet, and the app offers only the tokens they hold that can cover the order, priced by CoinGecko with the amount shown in naira. They tap **Pay with JUP** (or any listed token) and the swap and payment happen in one step. [Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
+The ChatFi Android app can pay a Solana Pay request in USDC with whatever token the buyer holds. The demo uses a ChatFi payment link as the example, and any Solana Pay request in USDC works the same way.
+
+1. Open **Scan QR** in the ChatFi wallet and scan the payment QR, or pick a QR image from the gallery.
+2. The app reads the amount and the recipient. If the wallet doesn't hold enough USDC, it shows **Pay with** and lists the tokens the buyer holds that have enough balance and enough liquidity. The buyer can still pay with USDC instead.
+3. Each option shows how much of the token the buyer pays, in naira, with prices from CoinGecko.
+4. One tap swaps the chosen token into the exact USDC through Jupiter and sends it to the recipient in one transaction. The merchant is settled in USDC, and ChatFi never holds the money.
+
+[Watch the 1:51 mobile demo](docs/lv_0_20261212052847.mp4).
 
 ## The problem
 
