@@ -174,7 +174,7 @@ What integrators get:
 ## What is in this repository
 
 ```
-coingecko.ts   CoinGecko token prices, liquidity, logos
+coingecko.ts   CoinGecko prices, liquidity, logos, pool age, holders, trades
 jupiter.ts     Jupiter ExactOut quotes
 solana.ts      wallet holdings and mint safety checks (JSON-RPC, no extra libraries)
 quote.ts       builds the list of tokens that can pay an order
@@ -182,7 +182,7 @@ swap.ts        builds the single swap + pay transaction
 featured.ts    featured token and stablecoin logos (cached)
 ui/AnyTokenPay.tsx   the token picker (React, no wallet library needed)
 direct.ts      pay any Solana Pay transfer link with any token (no ChatFi fee)
-tokencheck.ts  separate token check (holders, pool age, recent buys and sells) behind ChatFi's /api/token-check; not used by the quote
+tokencheck.ts  the full token check behind ChatFi's /api/token-check
 example.ts     read-only demo script used by the Quick start
 ```
 
