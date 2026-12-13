@@ -49,6 +49,12 @@ The ChatFi Android app can pay a Solana Pay request with whatever token the buye
   <img src="docs/mobile-pay-with.jpg" width="300" alt="Pay with sheet in the ChatFi app">
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/77Led8YIqYU"><img src="https://img.youtube.com/vi/77Led8YIqYU/hqdefault.jpg" width="480" alt="Watch the ChatFi mobile demo on YouTube"></a>
+  <br>
+  <a href="https://youtu.be/77Led8YIqYU">&#9654; Watch the mobile demo on YouTube</a>
+</p>
+
 The ChatFi wallet app is at [chatfi.pro](https://chatfi.pro).
 
 ## The problem
