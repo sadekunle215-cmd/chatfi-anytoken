@@ -285,3 +285,7 @@ Client:
 - Token prices, liquidity and logos: [CoinGecko API](https://www.coingecko.com/en/api)
 - Swaps: [Jupiter](https://jup.ag)
 - Payments standard: [Solana Pay](https://solanapay.com)
+
+## License
+
+MIT, see [LICENSE](LICENSE). The license covers the code in this repository only. The rest of ChatFi stays private.
