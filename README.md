@@ -81,15 +81,15 @@ If any step fails, nothing moves. ChatFi never holds the money and never signs a
 
 ## Screenshots
 
-### 1. Store checkout
+### 1. The token picker with a safety flag
 
-The buyer picks how to pay at a ChatFi store. Prices show in the store's own currency (Naira here).
+The buyer sees only the tokens that can cover the order. Here PEPE is offered, but with a warning because more of it can still be minted. CoinGecko supplies the prices, liquidity, logos and safety data.
 
-![Store checkout](docs/checkout.jpg)
+![Token picker with a warning](docs/picker-warning.jpg)
 
-### 2. The token picker
+### 2. A clean payment
 
-After connecting a wallet, the buyer sees only the tokens that can cover the order, with the exact amount to pay in each and its value in the store's currency. Prices, liquidity and logos come from CoinGecko, and tokens with risk flags show a warning.
+Paying with JUP: the exact amount of each token, its value in naira, and one tap to swap and pay. The merchant receives exactly 3.3 USDC.
 
 ![Token picker](docs/picker.jpg)
 
