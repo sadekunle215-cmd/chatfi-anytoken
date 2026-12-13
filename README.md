@@ -35,6 +35,8 @@ Order at **[samstore.chatfi.shop](https://samstore.chatfi.shop)** (powered by Ch
 
 It runs on Solana mainnet with real tokens, so use a small order.
 
+A real payment made this way: [6.215845 JUP swapped to 1.3 USDC in one transaction](https://solscan.io/tx/24p65tjzokA8DcaMHgMAmr398FRF2sZpE8q7jEWqTNzHf6dVcBhDg9MApoXzFaeBAMeM7gQe2A1wyxfk6BGt3Da4) (Solscan).
+
 ## Also in the ChatFi mobile app
 
 The ChatFi Android app can pay a Solana Pay request with whatever token the buyer holds. The demo uses a ChatFi payment link as the example. We also tested it with a Solana Pay link that ChatFi did not create, and it worked the same way.
