@@ -81,13 +81,19 @@ If any step fails, nothing moves. ChatFi never holds the money and never signs a
 
 ## Screenshots
 
-### 1. The token picker with a safety flag
+### 1. Store checkout
+
+The buyer picks how to pay at a ChatFi store. Prices show in the store's own currency (Naira here). Pay with USDC opens the Solana Pay checkout, where the any-token picker below appears.
+
+![Store checkout](docs/checkout.jpg)
+
+### 2. The token picker with a safety flag
 
 The buyer sees only the tokens that can cover the order. Here PEPE is offered, but with a warning because more of it can still be minted. CoinGecko supplies the prices, liquidity, logos and safety data.
 
 ![Token picker with a warning](docs/picker-warning.jpg)
 
-### 2. A clean payment
+### 3. A clean payment
 
 Paying with JUP: the exact amount of each token, its value in naira, and one tap to swap and pay. The merchant receives exactly 3.3 USDC.
 
