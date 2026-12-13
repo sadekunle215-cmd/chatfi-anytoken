@@ -50,6 +50,12 @@ The ChatFi Android app can pay a Solana Pay request with whatever token the buye
 </p>
 
 <p align="center">
+  <a href="https://youtube.com/shorts/wmgFdLvuqO4"><img src="https://img.youtube.com/vi/wmgFdLvuqO4/hqdefault.jpg" width="360" alt="Watch the ChatFi mobile demo on YouTube"></a>
+  <br>
+  <a href="https://youtube.com/shorts/wmgFdLvuqO4">&#9654; Watch the mobile demo on YouTube</a>
+</p>
+
+<p align="center">
   <a href="https://youtu.be/77Led8YIqYU"><img src="https://img.youtube.com/vi/77Led8YIqYU/hqdefault.jpg" width="480" alt="Watch the ChatFi mobile demo on YouTube"></a>
   <br>
   <a href="https://youtu.be/77Led8YIqYU">&#9654; Watch the mobile demo on YouTube</a>
